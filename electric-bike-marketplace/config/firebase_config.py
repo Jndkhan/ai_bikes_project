@@ -1,30 +1,35 @@
-import firebase_admin
 import streamlit as st
-from firebase_admin import credentials, firestore, storage
+import firebase_admin
+from firebase_admin import credentials, firestore
 
+@st.cache_resource
+def initialize_firebase():
 
-class FirebaseConfig:
-    """Initializes and exposes the Firebase Admin SDK clients."""
-
-    _app = None
-
-    @classmethod
-    def initialize(cls):
-        if cls._app is None:
-            service_account = dict(st.secrets["firebase_service_account"])
-            cred = credentials.Certificate(service_account)
-            cls._app = firebase_admin.initialize_app(
-                cred,
-                {"storageBucket": st.secrets["firebase"]["storage_bucket"]},
+    try:
+        # Reuse existing Firebase app
+        if firebase_admin._apps:
+            app = firebase_admin.get_app()
+        else:
+            firebase_config = dict(
+                st.secrets["firebase_service_account"]
             )
-        return cls._app
 
-    @classmethod
-    def get_firestore(cls):
-        cls.initialize()
-        return firestore.client()
+            firebase_config["private_key"] = (
+                firebase_config["private_key"].replace("\\n", "\n")
+            )
 
-    @classmethod
-    def get_storage_bucket(cls):
-        cls.initialize()
-        return storage.bucket()
+            cred = credentials.Certificate(firebase_config)
+
+            app = firebase_admin.initialize_app(cred)
+
+        return app
+
+    except Exception as e:
+        st.error(f"Firebase initialization failed: {e}")
+        return None
+
+
+firebase_app = initialize_firebase()
+
+if firebase_app:
+    db = firestore.client(app=firebase_app)
