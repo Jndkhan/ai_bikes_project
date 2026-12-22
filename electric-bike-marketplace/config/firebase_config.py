@@ -11,7 +11,7 @@ class FirebaseConfig:
     @classmethod
     def initialize(cls):
         if cls._app is None:
-            service_account = dict(st.secrets["firebase_service_account"])
+            service_account = dict(st.secrets["secrets"])
             cred = credentials.Certificate(service_account)
             cls._app = firebase_admin.initialize_app(
                 cred,
