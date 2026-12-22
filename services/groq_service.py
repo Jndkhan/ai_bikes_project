@@ -5,7 +5,7 @@ from groq import Groq
 
 class GroqService:
     def __init__(self):
-        api_key = st.secrets["groq"]["api_key"]
+        api_key = st.secrets["groq"]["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"]
         self.client = Groq(api_key=api_key)
         self.model = st.secrets.get("groq", {}).get(
             "model", "llama-3.3-70b-versatile"
